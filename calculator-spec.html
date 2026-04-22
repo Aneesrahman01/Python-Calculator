@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Calculator — Project Spec</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #47ffb8;
+    --accent3: #ff6b47;
+    --text: #f0f0f0;
+    --muted: #666;
+    --code-bg: #111;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 60px 40px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(232,255,71,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent); }
+  .subtitle {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 480px;
+  }
+  .badges {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .badge.green { color: var(--accent2); border-color: rgba(71,255,184,0.3); }
+  .badge.yellow { color: var(--accent); border-color: rgba(232,255,71,0.3); }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+    display: grid;
+    gap: 32px;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    position: relative;
+  }
+  .card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card h2 .icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .icon.yellow { background: rgba(232,255,71,0.15); }
+  .icon.green  { background: rgba(71,255,184,0.15); }
+  .icon.orange { background: rgba(255,107,71,0.15); }
+
+  /* ── TWO COL ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: #ccc;
+  }
+  .check {
+    width: 18px; height: 18px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .check.done {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #000;
+    font-size: 10px;
+  }
+  .checklist li.done-item { color: var(--muted); text-decoration: line-through; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #aaa;
+  }
+  .code-block .kw  { color: #e8ff47; }
+  .code-block .fn  { color: #47ffb8; }
+  .code-block .cm  { color: #555; font-style: italic; }
+  .code-block .st  { color: #ff9f6b; }
+  .code-block .num { color: #b8a4ff; }
+
+  /* ── FILE TREE ── */
+  .tree { font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 2; }
+  .tree .folder { color: var(--accent); }
+  .tree .file   { color: #aaa; }
+  .tree .file:hover { color: var(--text); cursor: default; }
+  .tree .desc   { color: var(--muted); font-size: 11px; margin-left: 6px; }
+
+  /* ── OPERATION TABLE ── */
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .op-cell {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .op-cell:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .op-symbol {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .op-name { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .op-example { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #666; margin-top: 2px; }
+
+  /* ── INTERVIEW QA ── */
+  .qa-item {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    cursor: pointer;
+  }
+  .qa-item:last-child { border-bottom: none; }
+  .qa-q {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .qa-q::after {
+    content: '+';
+    color: var(--accent);
+    font-size: 20px;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .qa-item.open .qa-q::after { transform: rotate(45deg); }
+  .qa-a {
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.7;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.2s;
+  }
+  .qa-item.open .qa-a { max-height: 200px; padding-top: 10px; }
+
+  /* ── MINI CALC DEMO ── */
+  .calc-demo {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .calc-display {
+    background: #000;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    border: 1px solid #1a1a1a;
+  }
+  .calc-expr { color: var(--muted); font-size: 11px; min-height: 14px; }
+  .calc-result { color: var(--accent); font-size: 22px; font-weight: 700; }
+  .calc-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cb {
+    padding: 11px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .cb:hover { background: #2a2a2a; border-color: #444; }
+  .cb.op  { color: var(--accent); }
+  .cb.eq  { background: var(--accent); color: #000; font-weight: 700; border-color: var(--accent); }
+  .cb.eq:hover { background: #d4e83f; }
+  .cb.clear { color: var(--accent3); }
+
+  /* ── GITHUB STEPS ── */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    margin-top: 1px;
+  }
+  .step-body { font-size: 13px; color: #bbb; line-height: 1.6; }
+  .step-body strong { color: var(--text); font-size: 14px; display: block; margin-bottom: 2px; }
+  .step-body code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 3px;
+    color: var(--accent2);
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-section { }
+  .prog-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; color: #aaa; }
+  .prog-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 14px; }
+  .prog-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  /* animate on load */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeUp 0.4s ease both; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.10s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.20s; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Project Spec · Python · GitHub Portfolio</div>
+  <h1>Python<br><span>Calculator</span></h1>
+  <p class="subtitle">A clean, well-tested CLI calculator built to demonstrate core Python skills in interviews.</p>
+  <div class="badges">
+    <span class="badge yellow">Python 3.8+</span>
+    <span class="badge green">pytest</span>
+    <span class="badge">CLI App</span>
+    <span class="badge">Open Source</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ROW 1: mini calc + operations -->
+  <div class="two-col">
+
+    <!-- Live demo calculator -->
+    <div class="card">
+      <h2><span class="icon yellow">🧮</span> Live Demo</h2>
+      <div class="calc-demo">
+        <div class="calc-display">
+          <div class="calc-expr" id="expr"></div>
+          <div class="calc-result" id="result">0</div>
+        </div>
+        <div class="calc-btns">
+          <button class="cb clear" onclick="clearCalc()">C</button>
+          <button class="cb clear" onclick="backspace()">⌫</button>
+          <button class="cb op" onclick="inp('%')">%</button>
+          <button class="cb op" onclick="inp('/')">÷</button>
+
+          <button class="cb" onclick="inp('7')">7</button>
+          <button class="cb" onclick="inp('8')">8</button>
+          <button class="cb" onclick="inp('9')">9</button>
+          <button class="cb op" onclick="inp('*')">×</button>
+
+          <button class="cb" onclick="inp('4')">4</button>
+          <button class="cb" onclick="inp('5')">5</button>
+          <button class="cb" onclick="inp('6')">6</button>
+          <button class="cb op" onclick="inp('-')">−</button>
+
+          <button class="cb" onclick="inp('1')">1</button>
+          <button class="cb" onclick="inp('2')">2</button>
+          <button class="cb" onclick="inp('3')">3</button>
+          <button class="cb op" onclick="inp('+')">+</button>
+
+          <button class="cb" onclick="inp('0')" style="grid-column:span 2">0</button>
+          <button class="cb" onclick="inp('.')">.</button>
+          <button class="cb eq" onclick="calculate()">=</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supported operations -->
+    <div class="card">
+      <h2><span class="icon green">⚡</span> Supported Operations</h2>
+      <div class="ops-grid">
+        <div class="op-cell"><div class="op-symbol">+</div><div class="op-name">Addition</div><div class="op-example">3 + 4 = 7</div></div>
+        <div class="op-cell"><div class="op-symbol">−</div><div class="op-name">Subtraction</div><div class="op-example">10 - 3 = 7</div></div>
+        <div class="op-cell"><div class="op-symbol">×</div><div class="op-name">Multiplication</div><div class="op-example">6 × 7 = 42</div></div>
+        <div class="op-cell"><div class="op-symbol">÷</div><div class="op-name">Division</div><div class="op-example">9 ÷ 3 = 3</div></div>
+        <div class="op-cell"><div class="op-symbol">**</div><div class="op-name">Power</div><div class="op-example">2 ** 8 = 256</div></div>
+        <div class="op-cell"><div class="op-symbol">%</div><div class="op-name">Modulo</div><div class="op-example">17 % 5 = 2</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Code snippet + File structure -->
+  <div class="two-col">
+
+    <div class="card">
+      <h2><span class="icon yellow">📄</span> Core Pattern</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">The dispatch table — the key design decision to explain in interviews.</p>
+      <div class="code-block">
+<span class="cm"># Map symbols → functions (no if/elif chain)</span>
+<span class="kw">OPERATIONS</span> = {
+  <span class="st">"+"</span>:  <span class="fn">add</span>,
+  <span class="st">"-"</span>:  <span class="fn">subtract</span>,
+  <span class="st">"*"</span>:  <span class="fn">multiply</span>,
+  <span class="st">"/"</span>:  <span class="fn">divide</span>,
+  <span class="st">"**"</span>: <span class="fn">power</span>,
+  <span class="st">"%"</span>:  <span class="fn">modulo</span>,
+}
+
+<span class="kw">def</span> <span class="fn">calculate</span>(a, op, b):
+    <span class="kw">return</span> OPERATIONS[op](a, b)
+
+<span class="cm"># To add √ : just add one line ↑</span>
+<span class="cm"># No other changes needed anywhere.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon green">📁</span> File Structure</h2>
+      <div class="tree">
+        <div><span class="folder">python-calculator/</span></div>
+        <div style="margin-left:20px"><span class="folder">│</span></div>
+        <div style="margin-left:20px"><span class="file">├── calculator.py</span><span class="desc">core logic + CLI</span></div>
+        <div style="margin-left:20px"><span class="file">├── test_calculator.py</span><span class="desc">pytest suite</span></div>
+        <div style="margin-left:20px"><span class="file">└── README.md</span><span class="desc">docs + talking points</span></div>
+      </div>
+
+      <div style="margin-top:24px">
+        <div class="section-label">Skills demonstrated</div>
+        <div class="progress-section">
+          <div class="prog-label"><span>Functions & Type Hints</span><span>100%</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--accent2)"></div></div>
+
+          <div class="prog-label"><span>Error Handling</span><span>100%</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--accent)"></div></div>
+
+          <div class="prog-label"><span>Unit Testing (pytest)</span><span>100%</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--accent2)"></div></div>
+
+          <div class="prog-label"><span>Modular Design</span><span>100%</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Build checklist + GitHub steps -->
+  <div class="two-col">
+
+    <div class="card">
+      <h2><span class="icon orange">✅</span> Build Checklist</h2>
+      <ul class="checklist" id="checklist">
+        <li data-done="true"><span class="check done" onclick="toggle(this)">✓</span><span>Write core operation functions</span></li>
+        <li data-done="true"><span class="check done" onclick="toggle(this)">✓</span><span>Add dispatch table (OPERATIONS dict)</span></li>
+        <li data-done="true"><span class="check done" onclick="toggle(this)">✓</span><span>Add input validation & error handling</span></li>
+        <li data-done="true"><span class="check done" onclick="toggle(this)">✓</span><span>Add session history feature</span></li>
+        <li data-done="true"><span class="check done" onclick="toggle(this)">✓</span><span>Write pytest unit tests</span></li>
+        <li><span class="check" onclick="toggle(this)"></span><span>Create GitHub repo & push code</span></li>
+        <li><span class="check" onclick="toggle(this)"></span><span>Write README with usage + talking points</span></li>
+        <li><span class="check" onclick="toggle(this)"></span><span>Add GitHub Actions CI (auto-run tests)</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="icon yellow">🚀</span> GitHub Setup Steps</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body"><strong>Create repo on GitHub</strong>Name it <code>python-calculator</code>, add a description, set to Public.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body"><strong>Push your files</strong><code>git init</code> → <code>git add .</code> → <code>git commit -m "Initial commit"</code> → <code>git push</code></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body"><strong>Add a README</strong>Use the provided README.md — it includes interview talking points.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body"><strong>Pin repo on your profile</strong>Go to your GitHub profile → "Customize your pins" → pin this repo.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body"><strong>Mention it in interviews</strong>Share the GitHub link and walk through the design decisions below.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Interview Q&A -->
+  <div class="card">
+    <h2><span class="icon green">🎤</span> Interview Q&amp;A Prep</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Click each question to reveal a strong answer.</p>
+    <div id="qa">
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q">Walk me through your code.</div>
+        <div class="qa-a">I start at <code>main()</code> — it's the entry point that runs the user loop. Each iteration gets two numbers and an operator from the user, then calls <code>calculate()</code> which looks up the operator in a dictionary and calls the right function. Errors like division by zero are caught and displayed cleanly.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q">Why use a dictionary instead of if/elif?</div>
+        <div class="qa-a">The dictionary (dispatch table) maps operator symbols directly to functions. It's more Pythonic, easier to extend — adding a new operation is just one new line — and avoids a growing chain of conditionals. It also makes <code>calculate()</code> trivially simple and testable.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q">How would you add a new operation like square root?</div>
+        <div class="qa-a">I'd add a <code>sqrt(a, b)</code> function that ignores b (or takes just one argument), then add <code>"√": sqrt</code> to the OPERATIONS dictionary. No other code changes needed. This is the open/closed principle — open for extension, closed for modification.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q">Why does divide() raise ValueError instead of returning None?</div>
+        <div class="qa-a">Raising an exception lets the caller decide how to handle the error. In the CLI we catch it and print a message. In a web API, we'd return a 400 error. In a batch processor, we'd log it and continue. The core function stays the same; the error strategy changes at the boundary.</div>
+      </div>
+      <div class="qa-item" onclick="toggleQA(this)">
+        <div class="qa-q">How did you test this? Can you walk me through a test?</div>
+        <div class="qa-a">I used pytest. Each function has its own test class covering the happy path, floats, zero inputs, and edge cases. For divide(), I test that it raises ValueError when b is 0 using <code>pytest.raises()</code>. The dispatcher is tested with <code>@pytest.mark.parametrize</code> so I can run all 6 operations in one test function.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── Tiny calculator logic ──
+  let expr = '';
+  let justEvaled = false;
+
+  function inp(val) {
+    if (justEvaled && !'+-*/%'.includes(val)) { expr = ''; }
+    justEvaled = false;
+    expr += val;
+    document.getElementById('result').textContent = expr || '0';
+    document.getElementById('expr').textContent = '';
+  }
+
+  function clearCalc() {
+    expr = '';
+    justEvaled = false;
+    document.getElementById('result').textContent = '0';
+    document.getElementById('expr').textContent = '';
+  }
+
+  function backspace() {
+    expr = expr.slice(0, -1);
+    document.getElementById('result').textContent = expr || '0';
+  }
+
+  function calculate() {
+    try {
+      const safe = expr.replace(/[^0-9+\-*/.%()]/g, '');
+      const res = Function('"use strict"; return (' + safe + ')')();
+      document.getElementById('expr').textContent = expr + ' =';
+      const display = Number.isInteger(res) ? res : parseFloat(res.toFixed(10));
+      document.getElementById('result').textContent = display;
+      expr = String(display);
+      justEvaled = true;
+    } catch(e) {
+      document.getElementById('result').textContent = 'Error';
+      expr = '';
+    }
+  }
+
+  // ── Checklist toggle ──
+  function toggle(el) {
+    const li = el.closest('li');
+    if (el.classList.contains('done')) {
+      el.classList.remove('done');
+      el.textContent = '';
+      li.classList.remove('done-item');
+    } else {
+      el.classList.add('done');
+      el.textContent = '✓';
+      li.classList.add('done-item');
+    }
+  }
+
+  // ── Interview Q&A ──
+  function toggleQA(el) {
+    el.classList.toggle('open');
+  }
+
+  // Keyboard support for calculator
+  document.addEventListener('keydown', e => {
+    if ('0123456789'.includes(e.key)) inp(e.key);
+    else if (['+','-','*','/','%'].includes(e.key)) inp(e.key);
+    else if (e.key === '.') inp('.');
+    else if (e.key === 'Enter' || e.key === '=') calculate();
+    else if (e.key === 'Backspace') backspace();
+    else if (e.key === 'Escape') clearCalc();
+  });
+</script>
+</body>
+</html>
